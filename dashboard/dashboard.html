@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MK-TRADES ULTRA - Dashboard</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div id="app" class="terminal">
+        <!-- ==========================================================
+        TOP BAR - HEADER
+        ========================================================== -->
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <div class="terminal-logo">
+                    <span class="logo-icon"><i class="fas fa-bolt"></i></span>
+                    <span><span class="mk">MK</span><span class="trades">-TRADES</span></span>
+                    <span class="badge-ultra">ULTRA</span>
+                </div>
+                <nav class="top-bar-menu">
+                    <span class="active"><i class="fas fa-chart-line"></i> Markets</span>
+                    <span><i class="fas fa-star"></i> Watchlist</span>
+                    <span><i class="fas fa-clock"></i> History</span>
+                    <span><i class="fas fa-cog"></i> Settings</span>
+                </nav>
+            </div>
+            <div class="top-bar-right">
+                <span class="status-dot" id="topStatusDot"></span>
+                <span id="topStatusText">LIVE</span>
+                <span class="separator">|</span>
+                <span class="time-display" id="topTime">--:--:--</span>
+                <span class="separator">|</span>
+                <span><i class="fas fa-bolt" style="color:var(--accent-yellow);"></i> <span id="topPairs">0</span></span>
+                <span class="separator">|</span>
+                <span class="latency-display" id="latencyDisplay">0ms</span>
+            </div>
+        </header>
+
+        <!-- ==========================================================
+        TICKER TAPE
+        ========================================================== -->
+        <div class="ticker-tape">
+            <div class="ticker-content" id="tickerTape">
+                <span style="color:var(--text-muted);">Loading market data...</span>
+            </div>
+        </div>
+
+        <!-- ==========================================================
+        MAIN CONTENT
+        ========================================================== -->
+        <div class="main-content">
+            <!-- LEFT PANEL - WATCHLIST -->
+            <aside class="left-panel">
+                <div class="panel-header">
+                    <span><i class="fas fa-list-ul"></i> WATCHLIST</span>
+                    <span class="badge pulse" id="watchlistCount">0</span>
+                </div>
+                <div class="watchlist" id="watchlist">
+                    <div style="padding:20px;text-align:center;color:var(--text-muted);font-size:11px;">
+                        <i class="fas fa-spinner fa-spin" style="font-size:20px;display:block;margin-bottom:8px;"></i>
+                        Loading...
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CENTER PANEL - PRICE TABLE -->
+            <main class="center-panel">
+                <div class="panel-header">
+                    <span><i class="fas fa-table"></i> MARKET PRICES <span id="updateIndicator" style="color:var(--accent-green);font-size:10px;">● LIVE</span></span>
+                    <div class="controls">
+                        <select id="exchangeFilter">
+                            <option value="all">All Exchanges</option>
+                            <option value="binance">Binance</option>
+                            <option value="kucoin">KuCoin</option>
+                            <option value="bybit">Bybit</option>
+                            <option value="coingecko">CoinGecko</option>
+                        </select>
+                        <input type="text" id="searchPair" placeholder="Search pair..." style="width:100px;">
+                        <button class="btn-action" id="refreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+                        <button class="btn-action primary" id="addPairBtn"><i class="fas fa-plus"></i> Add</button>
+                        <span class="status-badge" id="connectionBadge"><i class="fas fa-circle" style="font-size:6px;color:var(--accent-green);"></i> SSE</span>
+                        <span class="status-badge" id="latencyBadge">&lt;1ms</span>
+                    </div>
+                </div>
+                <div class="price-table-wrapper">
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th style="width:20%;">Pair</th>
+                                <th style="width:15%;">Exchange</th>
+                                <th style="width:20%;text-align:right;">Price</th>
+                                <th style="width:20%;text-align:right;">24h Change</th>
+                                <th style="width:20%;text-align:right;">Volume</th>
+                                <th style="width:5%;text-align:center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">
+                                    <i class="fas fa-spinner fa-spin" style="font-size:28px;display:block;margin-bottom:12px;"></i>
+                                    Loading market data...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+
+            <!-- RIGHT PANEL - MARKET STATS -->
+            <aside class="right-panel">
+                <div class="panel-header">
+                    <span><i class="fas fa-chart-bar"></i> MARKET OVERVIEW</span>
+                    <span class="badge green pulse" id="marketStatus">LIVE</span>
+                </div>
+                <div class="market-stats" id="marketStats">
+                    <div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px;">
+                        <i class="fas fa-spinner fa-spin" style="font-size:24px;display:block;margin-bottom:8px;"></i>
+                        Loading...
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ==========================================================
+        STATUS BAR - FOOTER
+        ========================================================== -->
+        <footer class="status-bar">
+            <div class="left">
+                <span class="status-indicator">
+                    <span class="dot green" id="statusDot"></span>
+                    <span id="statusText">Connected</span>
+                </span>
+                <span>|</span>
+                <span class="stat-item">Update: <span class="value" id="lastUpdate">--:--:--</span></span>
+                <span>|</span>
+                <span class="stat-item">Pairs: <span class="value" id="pairCount">0</span></span>
+                <span>|</span>
+                <span class="stat-item">Data: <span class="value" id="dataPoints">0</span></span>
+                <span>|</span>
+                <span class="stat-item">Errors: <span class="value" id="errorCount" style="color:var(--text-muted);">0</span></span>
+            </div>
+            <div class="right">
+                <span class="stat-item"><i class="fas fa-database"></i> <span class="value" id="dbStatus">OK</span></span>
+                <span>|</span>
+                <span class="stat-item">Mode: <span class="value" style="color:var(--accent-green);">SSE</span></span>
+                <span>|</span>
+                <span class="stat-item">Uptime: <span class="value" id="uptime">00:00:00</span></span>
+                <span>|</span>
+                <span class="stat-item"><span style="color:var(--text-muted);">v</span><span class="value">4.0</span></span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==========================================================
+    JAVASCRIPT
+    ========================================================== -->
+    <script src="dashboard.js"></script>
+</body>
+</html>
